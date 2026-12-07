@@ -10,11 +10,10 @@ Till Beemelmanns<sup>1</sup>, Alexey Nekrasov<sup>2</sup>, Stefan Vilceanu<sup>1
 <sup>2</sup>Computer Vision Institute, RWTH Aachen University
 
 [![arXiv](https://img.shields.io/badge/arXiv-2605.05328-b31b1b.svg)](https://arxiv.org/abs/2605.05328)
-[![Conference](https://img.shields.io/badge/CVPR-2026-1565C0.svg)](https://arxiv.org/abs/2605.05328)
+[![Conference](https://img.shields.io/badge/CVPR-2026-1565C0.svg)](https://openaccess.thecvf.com/content/CVPR2026/html/Beemelmanns_Query2Uncertainty_Robust_Uncertainty_Quantification_and_Calibration_for_3D_Object_Detection_CVPR_2026_paper.html)
 [![Project Page](https://img.shields.io/badge/Project-Page-blue.svg)](https://tillbeemelmanns.github.io/query2uncertainty/)
 [![Video](https://img.shields.io/badge/YouTube-Video-red.svg?logo=youtube)](https://www.youtube.com/watch?v=T6Kw_-2f01A)
 [![Demo](https://img.shields.io/badge/YouTube-Inference%20Example-red.svg?logo=youtube)](https://www.youtube.com/watch?v=zslsOI4uy8w)
-![Code](https://img.shields.io/badge/Code-Coming%20Soon-lightgrey.svg?logo=github)
 
 <img src="assets/teaser.png" alt="Query2Uncertainty teaser figure" width="100%">
 
