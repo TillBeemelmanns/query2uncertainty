@@ -1,0 +1,12 @@
+# data and outputs (mounted in Docker)
+data/
+work_dirs/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# checkpoints / caches
+*.pth
+*.pt

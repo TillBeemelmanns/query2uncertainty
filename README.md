@@ -19,11 +19,94 @@ Till Beemelmanns<sup>1</sup>, Alexey Nekrasov<sup>2</sup>, Stefan Vilceanu<sup>1
 
 </div>
 
-> **🚧 Code coming soon.** This is the official repository of Query2Uncertainty.
+> This is the official repository of Query2Uncertainty. The code is released step by step:
+> currently the PETR training and the feature density models (Normalizing Flow and GMM);
+> the calibration and the SECOND detector follow.
 
 ## Abstract
 
 Reliable uncertainty estimation for 3D object detection is critical for deploying safe autonomous systems, yet modern detectors remain poorly calibrated, especially under distribution shifts. Although post-hoc calibration methods address this issue and provide improved calibration for in-distribution tests, they fail to adapt in distribution-shifted scenarios. In this work, we address this issue and introduce a density-aware calibration method that couples post-hoc calibrators with the feature density of latent object queries from DETR-style 3D object detectors. These queries form a compact, location and class-aware feature, ideal for density estimation, allowing our approach to adjust model confidences in distribution-shift scenarios. By fitting a density estimator on these query features, our approach jointly recalibrates both classification and bounding box regression uncertainties. On both a multi-view camera and LiDAR-based detector, our approach consistently outperforms standard post-hoc methods in both in-distribution and distribution-shifted scenarios.
+
+## Getting started
+
+The pipeline runs in Docker on top of unmodified [MMDetection3D v1.4.0](https://github.com/open-mmlab/mmdetection3d/tree/v1.4.0).
+Details for every step are in [scripts/README.md](scripts/README.md).
+
+**1. Build the image and start the container**
+
+```bash
+bash docker/build.sh                                     # image "query2uncertainty"
+bash docker/run.sh /path/to/nuscenes /path/to/work_dirs  # container "query2uncertainty"
+docker exec -it query2uncertainty bash                   # shell in /query2uncertainty
+```
+
+**2. Set up nuScenes**
+
+Download [nuScenes](https://www.nuscenes.org/nuscenes#download) v1.0-trainval (`samples`, `sweeps`, `maps`,
+`v1.0-trainval`) into `/path/to/nuscenes` and create the info files once inside the container:
+
+```bash
+python /opt/mmdetection3d/tools/create_data.py nuscenes \
+    --root-path data/nuscenes --out-dir data/nuscenes --extra-tag nuscenes
+```
+
+Place the pretrained PETR checkpoint (VoVNet, 800x320) at
+`work_dirs/petr_vovnet_gridmask_p4_800x320normal/epoch_12.pth`.
+
+**3. Run the scripts** (from the repository root inside the container)
+
+| Step | Scripts | GPUs |
+|---|---|---|
+| Spectral-normalized PETR | `00_petr_add_spectral_norm.sh`, `01_petr_sn_train.sh` | 4 |
+| KL-divergence uncertainty head | `02_petr_sn_kluq_train.sh` | 1 |
+| Feature density: fit | `03_petr_sn_kluq_nf_train.sh`, `03_petr_sn_kluq_gmm_train.sh` | 1 |
+| Feature density: benchmark, predict, explore | `04`–`06_petr_sn_kluq_{nf,gmm}_*.sh` | 1 |
+
+```bash
+bash scripts/00_petr_add_spectral_norm.sh
+bash scripts/01_petr_sn_train.sh
+# ...
+bash scripts/06_petr_sn_kluq_gmm_explore.sh
+```
+
+**Expected results** (nuScenes val, IoU threshold 0.01 for matching object queries)
+
+| | Value |
+|---|---|
+| PETR + KLUQ head (`02`), mAP / NDS (standard nuScenes metric) | 0.385 / 0.449 |
+| NF: mean normalized density train / val (`05`) | 0.510 / 0.431 |
+| GMM: mean normalized density train / val (`05`) | 0.789 / 0.715 |
+| NF inference, 300 queries (`04`, RTX PRO 6000) | 14.3 ms per-class loop, 1.6 ms stacked (FP32) |
+| GMM inference, 300 queries (`04`, RTX PRO 6000) | 0.5 ms CPU, 0.18 ms GPU (CUDA graph) |
+
+The densities vary slightly between runs (see the notes in [scripts/README.md](scripts/README.md)).
+
+## Roadmap
+
+- [x] PETR with spectral normalization and KL-divergence uncertainty head
+- [x] Feature density models on the object queries: Normalizing Flow and GMM (fit, benchmark, analysis)
+- [ ] Pretrained checkpoints (PETR, KLUQ head, NF / GMM)
+- [ ] Density-aware calibration of classification and bounding box regression uncertainties
+- [ ] Calibration evaluation on nuScenes (uncertainty metrics)
+- [ ] Evaluation under distribution shift ([MultiCorrupt](https://github.com/ika-rwth-aachen/MultiCorrupt))
+- [ ] SECOND (LiDAR) detector with KLUQ head, feature density and calibration
+
+## Related work
+
+Check out our related work:
+
+- [**MultiCorrupt**](https://github.com/ika-rwth-aachen/MultiCorrupt): A Multi-Modal Robustness Dataset and Benchmark of LiDAR-Camera Fusion for 3D Object Detection (IV 2024). Corruption benchmark used for the distribution-shift experiments.
+- [**OCCUQ**](https://github.com/ika-rwth-aachen/OCCUQ): Exploring Efficient Uncertainty Quantification for 3D Occupancy Prediction (ICRA 2025). Feature density (GMM) based uncertainty for 3D occupancy prediction.
+
+## License and acknowledgements
+
+This project is released under the [Apache 2.0 license](LICENSE).
+
+We thank [OpenMMLab](https://github.com/open-mmlab) for [MMDetection3D](https://github.com/open-mmlab/mmdetection3d),
+[MMDetection](https://github.com/open-mmlab/mmdetection), [MMCV](https://github.com/open-mmlab/mmcv) and
+[MMEngine](https://github.com/open-mmlab/mmengine), on which this code is built. Our PETR implementation extends the
+PETR project of MMDetection3D, which is based on [PETR](https://github.com/megvii-research/PETR) and
+[DETR3D](https://github.com/WangYueFt/detr3d). The original copyright notices are kept in the file headers.
 
 ## Citation
 
