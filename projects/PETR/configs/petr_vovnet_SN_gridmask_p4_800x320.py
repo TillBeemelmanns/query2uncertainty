@@ -301,5 +301,5 @@ default_hooks = dict(
 
 find_unused_parameters = False
 
-load_from = 'work_dirs/petr_vovnet_gridmask_p4_800x320normal/epoch_12_sn.pth'
+load_from = 'work_dirs/petr_vovnet_gridmask_p4_800x320/epoch_12_sn.pth'
 resume = False

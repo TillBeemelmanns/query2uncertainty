@@ -64,13 +64,13 @@ def main():
     parser.add_argument(
         "--input_path",
         type=str,
-        default="work_dirs/petr_vovnet_gridmask_p4_800x320normal/epoch_12.pth",
+        default="work_dirs/petr_vovnet_gridmask_p4_800x320/epoch_12.pth",
         help="Path to the input .pth file"
     )
     parser.add_argument(
         "--output_path",
         type=str,
-        default="work_dirs/petr_vovnet_gridmask_p4_800x320normal/epoch_12_sn.pth",
+        default="work_dirs/petr_vovnet_gridmask_p4_800x320/epoch_12_sn.pth",
         help="Path to save the modified weights (default: input_path with _converted suffix)",
     )
 

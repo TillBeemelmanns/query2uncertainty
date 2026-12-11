@@ -62,7 +62,7 @@ This gives, for PETR and SECONDETR, the spectral-normalized detector (output of 
 (output of `02`), the NF / GMM density models and the object-query feature cache (output of `03`, 1.5 GB each,
 read by `04` / `05`), plus the pretrained PETR and SECONDETR (input of `00`), so you can start at any step.
 To only evaluate, run `python /opt/mmdetection3d/tools/test.py <config> <checkpoint>` with
-`projects/PETR/configs/petr_head_kluq_vovnet_SN_gridmask_p4_800x320_v3.py work_dirs/petr_head_kluq_vovnet_SN_gridmask_p4_800x320_v3/epoch_12.pth` (PETR) or
+`projects/PETR/configs/petr_head_kluq_vovnet_SN_gridmask_p4_800x320.py work_dirs/petr_head_kluq_vovnet_SN_gridmask_p4_800x320/epoch_12.pth` (PETR) or
 `projects/SECONDETR/configs/secondetr_head_kluq_SN_q900_l6.py work_dirs/secondetr_head_kluq_SN_q900_l6/epoch_12.pth` (SECONDETR).
 
 **4. Run the scripts** (from the repository root inside the container)

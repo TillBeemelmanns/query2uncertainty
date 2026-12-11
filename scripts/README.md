@@ -22,7 +22,7 @@ The image contains [MMDetection3D v1.4.0](https://github.com/open-mmlab/mmdetect
 - **nuScenes** (v1.0-trainval) in `<nuscenes_dir>`, preprocessed once inside the container with
   `python /opt/mmdetection3d/tools/create_data.py nuscenes --root-path data/nuscenes --out-dir data/nuscenes --extra-tag nuscenes`.
 - **Pretrained PETR** (VoVNet, 800x320, without spectral normalization) at
-  `work_dirs/petr_vovnet_gridmask_p4_800x320normal/epoch_12.pth`. It and the outputs of steps 01-03 are on
+  `work_dirs/petr_vovnet_gridmask_p4_800x320/epoch_12.pth`. It and the outputs of steps 01-03 are on
   [Hugging Face](https://huggingface.co/TillBeemelmanns/query2uncertainty):
   `hf download TillBeemelmanns/query2uncertainty --local-dir <work_dir>`.
 
@@ -30,12 +30,12 @@ The image contains [MMDetection3D v1.4.0](https://github.com/open-mmlab/mmdetect
 
 | Script | Step | Input | Output (in `work_dirs/`) |
 |---|---|---|---|
-| `00_petr_add_spectral_norm.sh` | Rename the backbone / neck / `input_proj` weights to the spectral-norm parametrization | `petr_vovnet_gridmask_p4_800x320normal/epoch_12.pth` | `petr_vovnet_gridmask_p4_800x320normal/epoch_12_sn.pth` |
+| `00_petr_add_spectral_norm.sh` | Rename the backbone / neck / `input_proj` weights to the spectral-norm parametrization | `petr_vovnet_gridmask_p4_800x320/epoch_12.pth` | `petr_vovnet_gridmask_p4_800x320/epoch_12_sn.pth` |
 | `01_petr_sn_train.sh` | Train PETR with spectral normalization, 32 epochs, 4 GPUs x batch size 12 | `epoch_12_sn.pth` | `petr_vovnet_SN_gridmask_p4_800x320/epoch_32.pth` |
-| `02_petr_sn_kluq_train.sh` | Add the KL-divergence head (`PETRHeadKLUQ`) and train only its UQ branches, 12 epochs, 1 GPU | `petr_vovnet_SN_gridmask_p4_800x320/epoch_32.pth` | `petr_head_kluq_vovnet_SN_gridmask_p4_800x320_v3/epoch_12.pth` |
+| `02_petr_sn_kluq_train.sh` | Add the KL-divergence head (`PETRHeadKLUQ`) and train only its UQ branches, 12 epochs, 1 GPU | `petr_vovnet_SN_gridmask_p4_800x320/epoch_32.pth` | `petr_head_kluq_vovnet_SN_gridmask_p4_800x320/epoch_12.pth` |
 
 Then, for each density model (all outputs next to the KLUQ checkpoint in
-`petr_head_kluq_vovnet_SN_gridmask_p4_800x320_v3/`):
+`petr_head_kluq_vovnet_SN_gridmask_p4_800x320/`):
 
 | Normalizing Flow | GMM | Step | Output |
 |---|---|---|---|
