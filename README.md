@@ -59,7 +59,8 @@ hf download TillBeemelmanns/query2uncertainty --local-dir /path/to/work_dirs
 ```
 
 This gives the pretrained PETR (input of `00`), the PETR (output of `01`), the KLUQ
-checkpoint (output of `02`) and the NF / GMM density models (output of `03`), so you can start at any step.
+checkpoint (output of `02`), the NF / GMM density models and the object-query feature cache (output of `03`,
+1.5 GB, read by `04` / `05`), so you can start at any step.
 To only evaluate, run `python /opt/mmdetection3d/tools/test.py projects/PETR/configs/petr_head_kluq_vovnet_SN_gridmask_p4_800x320_v3.py work_dirs/petr_head_kluq_vovnet_SN_gridmask_p4_800x320_v3/epoch_12.pth`.
 
 **4. Run the scripts** (from the repository root inside the container)
