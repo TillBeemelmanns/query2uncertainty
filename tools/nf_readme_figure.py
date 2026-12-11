@@ -34,7 +34,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from nf_explore import CLASS_NAMES, best_camera_view  # noqa: E402
 
 # Diverging red (unfamiliar) -> blue (familiar), colorblind-safe; no pale midpoint so boxes stay visible on images
-CMAP = LinearSegmentedColormap.from_list('density', ['#b2182b', '#d6604d', '#e39a7b', '#8fb8d6', '#4a8ec4', '#2166ac'])
+CMAP = LinearSegmentedColormap.from_list('density', ['#b2182b', '#d6604d', '#c27c8a', '#7b9cc8', '#4a8ec4', '#2166ac'])
 INK = '#263238'
 MUTED = '#78909c'
 
@@ -47,8 +47,12 @@ def parse_args():
     parser.add_argument('--tp-threshold', type=float, default=0.01, help='IoU threshold for TP matching')
     parser.add_argument('--num-frames', type=int, default=1500, help='val frames to run (-1: all)')
     parser.add_argument('--min-score', type=float, default=0.3, help='only detections with at least this confidence')
-    parser.add_argument('--classes', nargs='+', choices=CLASS_NAMES, default=['car', 'pedestrian', 'truck', 'bus'],
+    parser.add_argument('--classes', nargs='+', choices=CLASS_NAMES,
+                        default=['car', 'pedestrian', 'truck', 'bus', 'trailer', 'construction_vehicle',
+                                 'motorcycle', 'bicycle', 'barrier', 'traffic_cone'],
                         help='one gallery row per class')
+    parser.add_argument('--factor-classes', nargs='+', choices=CLASS_NAMES,
+                        default=['car', 'pedestrian', 'truck', 'bus'], help='classes in the distance plot (max 4)')
     parser.add_argument('--k', type=int, default=3, help='objects per side (lowest / highest density) and row')
     parser.add_argument('--min-box-px', type=float, default=56, help='gallery: minimum 2D box height in the image (pixels)')
     parser.add_argument('--min-iou', type=float, default=0.3,
@@ -156,9 +160,12 @@ def gallery(objects, args, path):
     groups = {c: (pick(by_class[c], k, args.min_box_px, args.min_iou, False),
                   pick(by_class[c], k, args.min_box_px, args.min_iou, True)) for c in classes}
 
-    fig = plt.figure(figsize=(12, 3.0 + 2.0 * len(classes)), facecolor='white')
-    outer = fig.add_gridspec(2, 1, height_ratios=[1.75, 2.0 * len(classes)], hspace=0.16,
-                             left=0.07, right=0.985, top=0.965, bottom=0.012)
+    # fixed sizes in inches, so the spacing does not change with the number of rows
+    head_in, gap_in, rows_in, top_in, bottom_in = 2.3, 1.0, 2.0 * len(classes), 0.45, 0.1
+    height = top_in + head_in + gap_in + rows_in + bottom_in
+    fig = plt.figure(figsize=(12, height), facecolor='white')
+    outer = fig.add_gridspec(2, 1, height_ratios=[head_in, rows_in], hspace=gap_in / ((head_in + rows_in) / 2),
+                             left=0.07, right=0.985, top=1 - top_in / height, bottom=bottom_in / height)
 
     # --- (a) distribution of the density over all matched val objects
     hdr = outer[0].subgridspec(2, 1, height_ratios=[3.0, 0.14], hspace=0.0)
@@ -181,7 +188,7 @@ def gallery(objects, args, path):
                    label='examples in (b)' if j == 0 else None)
         stack[b] += 1
     ax.set_xlim(0, 1)
-    ax.set_ylim(0, frac.max() * 1.18)
+    ax.set_ylim(0, max(frac.max() * 1.18, (frac + 0.75 * stack).max() + 1.0))
     ax.set_xticklabels([])
     ax.set_ylabel('% of detections', fontsize=13)
     ax.tick_params(axis='both', labelsize=11)
@@ -224,7 +231,7 @@ def gallery(objects, args, path):
                     ax.axis('off')
                 if g == 0 and i == 0:
                     ax.set_ylabel(c.replace('_', ' '), fontsize=12, color=INK, labelpad=6)
-    fig.savefig(path, dpi=160, facecolor='white', pil_kwargs=dict(quality=93))
+    fig.savefig(path, dpi=150, facecolor='white', pil_kwargs=dict(quality=88))
     plt.close(fig)
     print(f'Saved {path}')
 
@@ -250,7 +257,7 @@ def factors(objects, args, path):
     palette = ['#1565c0', '#8e24aa', '#00897b', '#6d4c41']
 
     ax = axes[0]
-    for c, color in zip(args.classes, palette):
+    for c, color in zip(args.factor_classes, palette):
         s = binned(dist[labels == c], d[labels == c], np.arange(0, 56, 5))
         if len(s):
             ax.fill_between(s[:, 0], s[:, 1], s[:, 3], color=color, alpha=0.12, linewidth=0)

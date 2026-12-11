@@ -42,7 +42,9 @@ density on nuScenes val (one object per scene, 3D IoU ≥ 0.3 with the ground tr
 normalized density, the number at the bottom right the distance to the ego vehicle. Low-density objects are
 typically occluded (the car behind a pole, the bus behind a barrier), truncated, in crowds or in unusual
 situations (a worker in front of a truck), or far away. High-density objects are fully visible at typical
-distances and viewpoints. Panel (a) shows the density of all detections; the triangles mark where the examples of (b) sit.
+distances and viewpoints. Rarer classes reach lower densities overall: even the most familiar construction
+vehicles only reach ≈ 0.47, below the median of all detections, likely because the train set contains few of
+them. Panel (a) shows the density of all detections; the triangles mark where the examples of (b) sit.
 
 <img src="assets/nf_density_factors.png" alt="Normalized feature density versus distance and versus detector confidence" width="100%">
 
