@@ -51,15 +51,6 @@ are often only partly visible in the camera. It correlates only moderately with 
 (Spearman ρ = 0.42): a confident detection can still have an unfamiliar feature. This is the extra
 information that the density-aware calibration uses.
 
-The figures are made with [tools/nf_readme_figure.py](tools/nf_readme_figure.py), from the outputs of steps `02` and `03`:
-
-```bash
-python tools/nf_readme_figure.py \
-  projects/PETR/configs/petr_head_kluq_vovnet_SN_gridmask_p4_800x320_density_train_gmm.py \
-  work_dirs/petr_head_kluq_vovnet_SN_gridmask_p4_800x320/epoch_12.pth \
-  work_dirs/petr_head_kluq_vovnet_SN_gridmask_p4_800x320/train_nf_data_0.01.pt
-```
-
 ## Getting started
 
 The pipeline runs in Docker on top of [MMDetection3D v1.4.0](https://github.com/open-mmlab/mmdetection3d/tree/v1.4.0).
