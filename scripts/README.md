@@ -22,7 +22,9 @@ in `/opt/mmdetection3d`; this repository adds the PETR project (`projects/PETR`)
 - **nuScenes** (v1.0-trainval) in `<nuscenes_dir>`, preprocessed once inside the container with
   `python /opt/mmdetection3d/tools/create_data.py nuscenes --root-path data/nuscenes --out-dir data/nuscenes --extra-tag nuscenes`.
 - **Pretrained PETR** (VoVNet, 800x320, without spectral normalization) at
-  `work_dirs/petr_vovnet_gridmask_p4_800x320normal/epoch_12.pth`.
+  `work_dirs/petr_vovnet_gridmask_p4_800x320normal/epoch_12.pth`. It and the outputs of steps 01-03 are on
+  [Hugging Face](https://huggingface.co/TillBeemelmanns/query2uncertainty):
+  `hf download TillBeemelmanns/query2uncertainty --local-dir <work_dir>`.
 
 ## Pipeline
 

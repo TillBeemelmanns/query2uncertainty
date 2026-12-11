@@ -11,6 +11,7 @@ Till Beemelmanns<sup>1</sup>, Alexey Nekrasov<sup>2</sup>, Stefan Vilceanu<sup>1
 
 [![arXiv](https://img.shields.io/badge/arXiv-2605.05328-b31b1b.svg)](https://arxiv.org/abs/2605.05328)
 [![Conference](https://img.shields.io/badge/CVPR-2026-1565C0.svg)](https://openaccess.thecvf.com/content/CVPR2026/html/Beemelmanns_Query2Uncertainty_Robust_Uncertainty_Quantification_and_Calibration_for_3D_Object_Detection_CVPR_2026_paper.html)
+[![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Checkpoints-yellow.svg)](https://huggingface.co/TillBeemelmanns/query2uncertainty)
 [![Project Page](https://img.shields.io/badge/Project-Page-blue.svg)](https://tillbeemelmanns.github.io/query2uncertainty/)
 [![Video](https://img.shields.io/badge/YouTube-Video-red.svg?logo=youtube)](https://www.youtube.com/watch?v=T6Kw_-2f01A)
 [![Demo](https://img.shields.io/badge/YouTube-Inference%20Example-red.svg?logo=youtube)](https://www.youtube.com/watch?v=zslsOI4uy8w)
@@ -50,10 +51,18 @@ python /opt/mmdetection3d/tools/create_data.py nuscenes \
     --root-path data/nuscenes --out-dir data/nuscenes --extra-tag nuscenes
 ```
 
-Place the pretrained PETR checkpoint (VoVNet, 800x320) at
-`work_dirs/petr_vovnet_gridmask_p4_800x320normal/epoch_12.pth`.
+**3. Download the checkpoints** from [Hugging Face](https://huggingface.co/TillBeemelmanns/query2uncertainty)
+(on the host, into the work dir mounted as `work_dirs/`):
 
-**3. Run the scripts** (from the repository root inside the container)
+```bash
+hf download TillBeemelmanns/query2uncertainty --local-dir /path/to/work_dirs
+```
+
+This gives the pretrained PETR (input of `00`), the PETR (output of `01`), the KLUQ
+checkpoint (output of `02`) and the NF / GMM density models (output of `03`), so you can start at any step.
+To only evaluate, run `python /opt/mmdetection3d/tools/test.py projects/PETR/configs/petr_head_kluq_vovnet_SN_gridmask_p4_800x320_v3.py work_dirs/petr_head_kluq_vovnet_SN_gridmask_p4_800x320_v3/epoch_12.pth`.
+
+**4. Run the scripts** (from the repository root inside the container)
 
 | Step | Scripts | GPUs |
 |---|---|---|
@@ -73,7 +82,7 @@ bash scripts/06_petr_sn_kluq_gmm_explore.sh
 
 | | Value |
 |---|---|
-| PETR + KLUQ head (`02`), mAP / NDS (standard nuScenes metric) | 0.385 / 0.449 |
+| PETR + KLUQ head (`02`), mAP / NDS (score threshold 0.05) | 0.384 / 0.450 |
 | NF: mean normalized density train / val (`05`) | 0.510 / 0.431 |
 | GMM: mean normalized density train / val (`05`) | 0.789 / 0.715 |
 | NF inference, 300 queries (`04`, RTX PRO 6000) | 14.3 ms per-class loop, 1.6 ms stacked (FP32) |
@@ -85,7 +94,7 @@ The densities vary slightly between runs (see the notes in [scripts/README.md](s
 
 - [x] PETR with spectral normalization and KL-divergence uncertainty head
 - [x] Feature density models on the object queries: Normalizing Flow and GMM (fit, benchmark, analysis)
-- [ ] Pretrained checkpoints (PETR, KLUQ head, NF / GMM)
+- [x] Pretrained checkpoints (PETR, KLUQ head, NF / GMM) on [Hugging Face](https://huggingface.co/TillBeemelmanns/query2uncertainty)
 - [ ] Density-aware calibration of classification and bounding box regression uncertainties
 - [ ] Calibration evaluation on nuScenes (uncertainty metrics)
 - [ ] Evaluation under distribution shift ([MultiCorrupt](https://github.com/ika-rwth-aachen/MultiCorrupt))
