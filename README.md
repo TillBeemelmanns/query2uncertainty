@@ -21,8 +21,8 @@ Till Beemelmanns<sup>1</sup>, Alexey Nekrasov<sup>2</sup>, Stefan Vilceanu<sup>1
 </div>
 
 > This is the official repository of Query2Uncertainty. The code is released step by step:
-> currently the PETR training and the feature density models (Normalizing Flow and GMM);
-> the calibration and the SECOND detector follow.
+> currently the PETR (camera) and SECONDETR (LiDAR) training and the feature density models
+> (Normalizing Flow and GMM); the calibration follows.
 
 ## Abstract
 
@@ -30,7 +30,7 @@ Reliable uncertainty estimation for 3D object detection is critical for deployin
 
 ## Getting started
 
-The pipeline runs in Docker on top of unmodified [MMDetection3D v1.4.0](https://github.com/open-mmlab/mmdetection3d/tree/v1.4.0).
+The pipeline runs in Docker on top of [MMDetection3D v1.4.0](https://github.com/open-mmlab/mmdetection3d/tree/v1.4.0).
 Details for every step are in [scripts/README.md](scripts/README.md).
 
 **1. Build the image and start the container**
@@ -58,19 +58,21 @@ python /opt/mmdetection3d/tools/create_data.py nuscenes \
 hf download TillBeemelmanns/query2uncertainty --local-dir /path/to/work_dirs
 ```
 
-This gives the pretrained PETR (input of `00`), the PETR (output of `01`), the KLUQ
-checkpoint (output of `02`), the NF / GMM density models and the object-query feature cache (output of `03`,
-1.5 GB, read by `04` / `05`), so you can start at any step.
-To only evaluate, run `python /opt/mmdetection3d/tools/test.py projects/PETR/configs/petr_head_kluq_vovnet_SN_gridmask_p4_800x320_v3.py work_dirs/petr_head_kluq_vovnet_SN_gridmask_p4_800x320_v3/epoch_12.pth`.
+This gives, for PETR and SECONDETR, the spectral-normalized detector (output of `01`), the KLUQ checkpoint
+(output of `02`), the NF / GMM density models and the object-query feature cache (output of `03`, 1.5 GB each,
+read by `04` / `05`), plus the pretrained PETR and SECONDETR (input of `00`), so you can start at any step.
+To only evaluate, run `python /opt/mmdetection3d/tools/test.py <config> <checkpoint>` with
+`projects/PETR/configs/petr_head_kluq_vovnet_SN_gridmask_p4_800x320_v3.py work_dirs/petr_head_kluq_vovnet_SN_gridmask_p4_800x320_v3/epoch_12.pth` (PETR) or
+`projects/SECONDETR/configs/secondetr_head_kluq_SN_q900_l6.py work_dirs/secondetr_head_kluq_SN_q900_l6/epoch_12.pth` (SECONDETR).
 
 **4. Run the scripts** (from the repository root inside the container)
 
-| Step | Scripts | GPUs |
+| Step | Scripts (`<det>` = `petr` or `secondetr`) | GPUs |
 |---|---|---|
-| Spectral-normalized PETR | `00_petr_add_spectral_norm.sh`, `01_petr_sn_train.sh` | 4 |
-| KL-divergence uncertainty head | `02_petr_sn_kluq_train.sh` | 1 |
-| Feature density: fit | `03_petr_sn_kluq_nf_train.sh`, `03_petr_sn_kluq_gmm_train.sh` | 1 |
-| Feature density: benchmark, predict, explore | `04`–`06_petr_sn_kluq_{nf,gmm}_*.sh` | 1 |
+| Spectral-normalized detector | `00_<det>_add_spectral_norm.sh`, `01_<det>_sn_train.sh` | PETR 4, SECONDETR 2 |
+| KL-divergence uncertainty head | `02_<det>_sn_kluq_train.sh` | 1 |
+| Feature density: fit | `03_<det>_sn_kluq_nf_train.sh`, `03_<det>_sn_kluq_gmm_train.sh` | 1 |
+| Feature density: benchmark, predict, explore | `04`–`06_<det>_sn_kluq_{nf,gmm}_*.sh` | 1 |
 
 ```bash
 bash scripts/00_petr_add_spectral_norm.sh
@@ -81,13 +83,13 @@ bash scripts/06_petr_sn_kluq_gmm_explore.sh
 
 **Expected results** (nuScenes val, IoU threshold 0.01 for matching object queries)
 
-| | Value |
-|---|---|
-| PETR + KLUQ head (`02`), mAP / NDS (score threshold 0.05) | 0.384 / 0.450 |
-| NF: mean normalized density train / val (`05`) | 0.510 / 0.431 |
-| GMM: mean normalized density train / val (`05`) | 0.789 / 0.715 |
-| NF inference, 300 queries (`04`, RTX PRO 6000) | 14.3 ms per-class loop, 1.6 ms stacked (FP32) |
-| GMM inference, 300 queries (`04`, RTX PRO 6000) | 0.5 ms CPU, 0.18 ms GPU (CUDA graph) |
+| | PETR | SECONDETR |
+|---|---|---|
+| Detector + KLUQ head (`02`), mAP / NDS (score threshold 0.05) | 0.384 / 0.450 | 0.544 / 0.637 |
+| NF: mean normalized density train / val (`05`) | 0.510 / 0.431 | 0.488 / 0.389 |
+| GMM: mean normalized density train / val (`05`) | 0.789 / 0.715 | 0.707 / 0.614 |
+| NF inference, 300 queries (`04`, RTX PRO 6000): per-class loop / stacked (FP32) | 14.3 ms / 1.6 ms | 7.3 ms / 0.8 ms |
+| GMM inference, 300 queries (`04`, RTX PRO 6000): CPU / GPU (CUDA graph) | 0.5 ms / 0.18 ms | 0.5 ms / 0.18 ms |
 
 The densities vary slightly between runs (see the notes in [scripts/README.md](scripts/README.md)).
 
@@ -95,11 +97,11 @@ The densities vary slightly between runs (see the notes in [scripts/README.md](s
 
 - [x] PETR with spectral normalization and KL-divergence uncertainty head
 - [x] Feature density models on the object queries: Normalizing Flow and GMM (fit, benchmark, analysis)
-- [x] Pretrained checkpoints (PETR, KLUQ head, NF / GMM) on [Hugging Face](https://huggingface.co/TillBeemelmanns/query2uncertainty)
+- [x] SECONDETR (LiDAR, SECOND backbone + DETR-style decoder) detector with spectral normalization, KL-divergence uncertainty head and feature density
+- [x] Pretrained checkpoints (PETR, SECONDETR, KLUQ heads, NF / GMM) on [Hugging Face](https://huggingface.co/TillBeemelmanns/query2uncertainty)
 - [ ] Density-aware calibration of classification and bounding box regression uncertainties
 - [ ] Calibration evaluation on nuScenes (uncertainty metrics)
 - [ ] Evaluation under distribution shift ([MultiCorrupt](https://github.com/ika-rwth-aachen/MultiCorrupt))
-- [ ] SECOND (LiDAR) detector with KLUQ head, feature density and calibration
 
 ## Related work
 
@@ -116,7 +118,8 @@ We thank [OpenMMLab](https://github.com/open-mmlab) for [MMDetection3D](https://
 [MMDetection](https://github.com/open-mmlab/mmdetection), [MMCV](https://github.com/open-mmlab/mmcv) and
 [MMEngine](https://github.com/open-mmlab/mmengine), on which this code is built. Our PETR implementation extends the
 PETR project of MMDetection3D, which is based on [PETR](https://github.com/megvii-research/PETR) and
-[DETR3D](https://github.com/WangYueFt/detr3d). The original copyright notices are kept in the file headers.
+[DETR3D](https://github.com/WangYueFt/detr3d). SECONDETR builds on the [SECOND](https://github.com/traveller59/second.pytorch) backbone and the sparse convolutions of
+[spconv](https://github.com/traveller59/spconv). The original copyright notices are kept in the file headers.
 
 ## Citation
 

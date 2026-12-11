@@ -125,10 +125,10 @@ def collect_objects(cfg, checkpoint, gmm, prior_log_prob, min_lp, max_lp, tp_thr
     return dataset, objects
 
 
-def best_camera_view(info, corners):
+def best_camera_view(info, corners, data_root):
     """Pick the camera that sees the box best; return (img_path, 2D corners) or None."""
     best, best_score = None, 0
-    for cam in info['images'].values():
+    for cam_name, cam in info['images'].items():
         lidar2cam = np.array(cam['lidar2cam'])
         cam2img = np.array(cam['cam2img'])[:3, :3]
         pts = (lidar2cam @ np.c_[corners, np.ones(8)].T)[:3]
@@ -140,7 +140,10 @@ def best_camera_view(info, corners):
         visible = max(0, min(x1, w) - max(x0, 0)) * max(0, min(y1, h) - max(y0, 0))
         score = visible / max((x1 - x0) * (y1 - y0), 1e-6)  # visible fraction of the 2D box
         if score > best_score and score >= 0.6:
-            best, best_score = (cam['img_path'], uv.T), score
+            img_path = cam['img_path']
+            if not os.path.exists(img_path):  # camera paths are not prefixed for LiDAR-only configs (SECOND)
+                img_path = os.path.join(data_root, 'samples', cam_name, os.path.basename(img_path))
+            best, best_score = (img_path, uv.T), score
     return best
 
 
@@ -192,7 +195,7 @@ def main():
         for o in candidates:
             if o['scene'] in scenes:  # one object per scene: consecutive frames look alike
                 continue
-            view = best_camera_view(dataset.get_data_info(o['frame']), o['corners'])
+            view = best_camera_view(dataset.get_data_info(o['frame']), o['corners'], dataset.data_root)
             if view is not None:
                 picked.append((o, view))
                 scenes.add(o['scene'])

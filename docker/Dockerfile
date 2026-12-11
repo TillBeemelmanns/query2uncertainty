@@ -20,15 +20,20 @@ RUN apt-get update \
 RUN pip install openmim && \
     mim install "mmengine==0.10.7" "mmcv==2.1.0" "mmdet==3.2.0"
 
-# Unmodified MMDetection3D v1.4.0 (this repository only adds a project on top of it)
+# MMDetection3D v1.4.0 (this repository only adds projects on top of it)
 RUN git clone https://github.com/open-mmlab/mmdetection3d.git -b v1.4.0 --depth 1 /opt/mmdetection3d \
     && cd /opt/mmdetection3d \
     && pip install --no-cache-dir -e .
 
 RUN pip install --no-cache-dir numpy==1.26.4 scikit-learn==1.6.1 einops normflows
 RUN pip install --no-cache-dir flash-attn --no-build-isolation
+# Sparse convolutions / voxelization for SECONDETR (same version as used for the paper results)
+RUN pip install --no-cache-dir spconv-cu126==2.3.8
+# Upstream fix after v1.4.0 (open-mmlab/mmdetection3d#2872): np.long does not exist in numpy 1.24+ (used by GT sampling in SECONDETR training)
+RUN sed -i 's/dtype=np.long)/dtype=np.int64)/' /opt/mmdetection3d/mmdet3d/datasets/transforms/dbsampler.py \
+    && ! grep -q 'np\.long' /opt/mmdetection3d/mmdet3d/datasets/transforms/dbsampler.py
 
-# The repository is mounted at /query2uncertainty (see run.sh); "projects.PETR.petr" is imported from there.
+# The repository is mounted at /query2uncertainty (see run.sh); "projects.PETR.petr" and "projects.SECONDETR.secondetr" are imported from there.
 # Checkpoints / density models contain pickled Python objects: allow full torch.load (torch >= 2.6).
 ENV PYTHONPATH=/query2uncertainty \
     TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD=1
