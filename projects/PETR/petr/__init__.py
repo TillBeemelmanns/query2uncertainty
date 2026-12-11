@@ -20,6 +20,7 @@ from .petr_transformer import (
     PETRTransformerDecoderLayer,
     PETRTransformerEncoder,
 )
+from .nuscenes_metric_lidar import NuScenesMetricLidar
 from .positional_encoding import LearnedPositionalEncoding3D, SinePositionalEncoding3D
 from .transforms_3d import GlobalRotScaleTransImage, ResizeCropFlipImage
 from .utils import denormalize_bbox, normalize_bbox
@@ -34,5 +35,5 @@ __all__ = [
     'PETRTransformerDecoderLayer', 'PETRTransformerEncoder', 'PETR',
     'PETRDeepEnsemble', 'SinePositionalEncoding3D', 'denormalize_bbox', 'normalize_bbox',
     'NMSFreeCoderFeature', 'NMSFreeCoderKLUQFeature', 'NMSFreeCoderKLUQFeatureDensity',
-    'NMSFreeCoderKLUQNFCalibrated'
+    'NMSFreeCoderKLUQNFCalibrated', 'NuScenesMetricLidar'
 ]
