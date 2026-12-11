@@ -106,12 +106,16 @@ def collect_objects(cfg, checkpoint, nf, min_lp, max_lp, tp_threshold, num_frame
         frame = sample_idx_to_frame[output.sample_idx]
         if len(pred.bboxes_3d) == 0 or len(gt.bboxes_3d) == 0:
             continue
-        matches = (iou(pred.bboxes_3d.tensor.cuda(), gt.bboxes_3d.tensor.cuda()) > tp_threshold).nonzero().cpu()
+        ious = iou(pred.bboxes_3d.tensor.cuda(), gt.bboxes_3d.tensor.cuda()).cpu()
+        matches = (ious > tp_threshold).nonzero()
         pred_labels, gt_labels = pred.labels_3d.cpu(), gt.labels_3d.cpu()
         matches = matches[pred_labels[matches[:, 0]] == gt_labels[matches[:, 1]]]
         if len(matches) == 0:
             continue
         pred_idx = matches[:, 0].unique()  # a query matching several GTs is counted once
+        best_iou = {}  # best IoU with a GT of the same class
+        for p, g in matches.tolist():
+            best_iou[p] = max(best_iou.get(p, 0.0), float(ious[p, g]))
 
         log_density = nf(pred.feature[pred_idx].cuda().float()).cpu()
         density = ((log_density - min_lp) / (max_lp - min_lp)).clamp(0, 1)
@@ -120,7 +124,7 @@ def collect_objects(cfg, checkpoint, nf, min_lp, max_lp, tp_threshold, num_frame
         for j, q in enumerate(pred_idx.tolist()):
             objects.append(dict(
                 frame=frame, scene=scenes[frame], label=int(pred_labels[q]), score=float(pred.scores_3d[q]),
-                distance=float(np.linalg.norm(centers[j, :2])), log_density=float(log_density[j]),
+                distance=float(np.linalg.norm(centers[j, :2])), iou=best_iou[q], log_density=float(log_density[j]),
                 density=float(density[j]), corners=corners[j]))
     return dataset, objects
 

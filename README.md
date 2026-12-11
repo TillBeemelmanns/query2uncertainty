@@ -28,6 +28,38 @@ Till Beemelmanns<sup>1</sup>, Alexey Nekrasov<sup>2</sup>, Stefan Vilceanu<sup>1
 
 Reliable uncertainty estimation for 3D object detection is critical for deploying safe autonomous systems, yet modern detectors remain poorly calibrated, especially under distribution shifts. Although post-hoc calibration methods address this issue and provide improved calibration for in-distribution tests, they fail to adapt in distribution-shifted scenarios. In this work, we address this issue and introduce a density-aware calibration method that couples post-hoc calibrators with the feature density of latent object queries from DETR-style 3D object detectors. These queries form a compact, location and class-aware feature, ideal for density estimation, allowing our approach to adjust model confidences in distribution-shift scenarios. By fitting a density estimator on these query features, our approach jointly recalibrates both classification and bounding box regression uncertainties. On both a multi-view camera and LiDAR-based detector, our approach consistently outperforms standard post-hoc methods in both in-distribution and distribution-shifted scenarios.
 
+## What does low feature density look like?
+
+Every object query of a DETR-style detector ends in a 256-d feature. A Normalizing Flow, fitted on the
+features of the train-set detections, measures how *familiar* a new feature is: its log-density, normalized
+to [0, 1] with the range seen on the train set. A low density means the detector has seen few similar
+objects during training, so its prediction carries high epistemic uncertainty.
+
+<img src="assets/nf_density_gallery.jpg" alt="Camera crops of PETR detections with the lowest and highest normalized feature density per class" width="100%">
+
+In (b), each row shows the three true-positive PETR detections of one class with the lowest (left) and highest (right)
+density on nuScenes val (one object per scene, 3D IoU ≥ 0.3 with the ground truth). The badge is the
+normalized density, the number at the bottom right the distance to the ego vehicle. Low-density objects are
+typically occluded (the car behind a pole, the bus behind a barrier), truncated, in crowds or in unusual
+situations (a worker in front of a truck), or far away. High-density objects are fully visible at typical
+distances and viewpoints. Panel (a) shows the density of all detections; the triangles mark where the examples of (b) sit.
+
+<img src="assets/nf_density_factors.png" alt="Normalized feature density versus distance and versus detector confidence" width="100%">
+
+The density drops with distance for every class. It is also lower for the closest objects, likely because they
+are often only partly visible in the camera. It correlates only moderately with the detector's confidence
+(Spearman ρ = 0.42): a confident detection can still have an unfamiliar feature. This is the extra
+information that the density-aware calibration uses.
+
+The figures are made with [tools/nf_readme_figure.py](tools/nf_readme_figure.py), from the outputs of steps `02` and `03`:
+
+```bash
+python tools/nf_readme_figure.py \
+  projects/PETR/configs/petr_head_kluq_vovnet_SN_gridmask_p4_800x320_density_train_gmm.py \
+  work_dirs/petr_head_kluq_vovnet_SN_gridmask_p4_800x320/epoch_12.pth \
+  work_dirs/petr_head_kluq_vovnet_SN_gridmask_p4_800x320/train_nf_data_0.01.pt
+```
+
 ## Getting started
 
 The pipeline runs in Docker on top of [MMDetection3D v1.4.0](https://github.com/open-mmlab/mmdetection3d/tree/v1.4.0).
