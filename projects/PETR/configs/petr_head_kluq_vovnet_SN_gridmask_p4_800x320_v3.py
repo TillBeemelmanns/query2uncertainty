@@ -88,6 +88,7 @@ model = dict(
             post_center_range=[-61.2, -61.2, -10.0, 61.2, 61.2, 10.0],
             pc_range=point_cloud_range,
             max_num=300,
+            score_threshold=0.05,
             voxel_size=voxel_size,
             num_classes=10),
         positional_encoding=dict(
@@ -294,9 +295,9 @@ param_scheduler = [
     )
 ]
 
-# Standard nuScenes detection metric (mAP / NDS). The uncertainty metrics follow with the calibration code.
+# Use type='NuScenesMetric' for the standard global-frame evaluation.
 val_evaluator = dict(
-    type='NuScenesMetric',
+    type='NuScenesMetricLidar',
     data_root=data_root,
     ann_file=data_root + 'nuscenes_infos_val.pkl',
     metric='bbox',
