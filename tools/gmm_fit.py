@@ -166,20 +166,6 @@ def main():
 
     train_uncertainty = torch.logsumexp(train_log_probs, dim=-1)
 
-    #torch.save(train_uncertainty, os.path.join(save_dir, "train_uncertainty.pt"))
-
-    # Remove outliers before computing max and min log prob
-    # q1 = torch.quantile(train_uncertainty, 0.10)
-    # q3 = torch.quantile(train_uncertainty, 0.90)
-    # iqr = q3 - q1
-    # lower_bound = q1 - 1.5 * iqr
-    # upper_bound = q3 + 1.5 * iqr
-
-    # filtered_train_uncertainty = train_uncertainty[(train_uncertainty > lower_bound) & (train_uncertainty < upper_bound)]
-
-    # train_min_log_prob = filtered_train_uncertainty.min().item()
-    # train_max_log_prob = filtered_train_uncertainty.max().item()
-    
     train_min_log_prob = torch.quantile(train_uncertainty, 0.0025)
     train_max_log_prob = torch.quantile(train_uncertainty, 0.9990)
 
